@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>일본 여행 100문장 발음 속도 조절 앱</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 20px; font-family: "Noto Sans KR", Arial, sans-serif; background: #f5f7fb; color: #222; }
+    .container { max-width: 1150px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 18px; box-shadow: 0 6px 24px rgba(0,0,0,0.08); }
+    h1 { text-align: center; margin-bottom: 8px; }
+    .subtitle { text-align: center; color: #666; line-height: 1.5; margin-bottom: 22px; }
+    .note { background: #fff8df; border: 1px solid #ead47f; border-radius: 12px; padding: 14px; color: #5c4b16; line-height: 1.6; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    label { display: block; font-weight: bold; margin-bottom: 7px; }
+    select, input, textarea, button { width: 100%; padding: 13px; font-size: 16px; border: 1px solid #ccd4df; border-radius: 12px; font-family: inherit; }
+    input[type="range"] { padding: 0; }
+    button { border: none; cursor: pointer; font-weight: bold; background: #2563eb; color: white; }
+    button.secondary { background: #eef2ff; color: #1e3a8a; }
+    button.success { background: #16a34a; }
+    button.danger { background: #dc3545; }
+    .buttons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 14px 0; }
+    .speed-box { background:#f8fafc; border:1px solid #dde5ef; border-radius:14px; padding:14px; margin-bottom:18px; }
+    .speed-row { display:grid; grid-template-columns: 1fr 90px; gap:12px; align-items:center; }
+    .speed-value { text-align:center; font-weight:bold; font-size:20px; color:#dc2626; }
+    .speed-presets { display:grid; grid-template-columns: repeat(5, 1fr); gap:8px; margin-top:12px; }
+    .practice-card { background: #f8fafc; border: 1px solid #dde5ef; border-radius: 16px; padding: 24px; margin-top: 18px; text-align: center; }
+    .badge { display: inline-block; padding: 8px 12px; background: #e0ecff; color: #1d4ed8; border-radius: 999px; font-weight: bold; margin-bottom: 10px; }
+    .jp { font-size: 38px; font-weight: bold; margin: 10px 0; color: #111827; line-height: 1.35; }
+    .sound { font-size: 30px; font-weight: bold; color: #dc2626; margin: 10px 0; line-height: 1.35; }
+    .ko { font-size: 22px; color: #444; margin-bottom: 12px; }
+    .coach { margin-top: 14px; padding: 14px; border-radius: 12px; background: #ecfdf5; border: 1px solid #86efac; color: #14532d; font-size: 18px; font-weight: bold; line-height: 1.5; }
+    .counter { margin-top: 10px; color: #666; }
+    .section { margin-top: 24px; padding: 18px; border-radius: 16px; background: #fbfcff; border: 1px solid #e1e7f0; }
+    .section h2 { margin-top: 0; border-left: 5px solid #2563eb; padding-left: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 15px; }
+    th, td { border-bottom: 1px solid #ddd; padding: 10px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; }
+    .hidden { display: none; }
+    .quiz-answer { min-height: 70px; resize: vertical; margin-top: 10px; }
+    .table-wrap { overflow-x: auto; }
+    .small { font-size: 14px; color: #666; }
+    @media (max-width: 900px) {
+      .grid, .buttons, .speed-presets { grid-template-columns: 1fr; }
+      .speed-row { grid-template-columns: 1fr; }
+      .jp { font-size: 30px; }
+      .sound { font-size: 24px; }
+      table { font-size: 13px; }
+      .container { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>일본 여행 100문장 발음 연습 앱</h1>
+    <p class="subtitle">0.30~1.50배속 슬라이더 · 3단계 자동 쉐도잉 · 한글 발음 크게 보기</p>
+
+    <div class="note">
+      <b>3단계 자동 쉐도잉:</b> ① 아주 천천히 듣기 → ② 보통 속도로 듣기 → ③ 내가 따라 말하기 → ④ 자연 속도로 다시 듣기.
+    </div>
+
+    <div class="grid">
+      <div><label for="category">상황</label><select id="category"></select></div>
+      <div><label for="repeatGoal">반복 목표</label><select id="repeatGoal"><option value="3">3회</option><option value="5" selected>5회</option><option value="10">10회</option></select></div>
+      <div><label for="waitTime">따라 읽기 시간</label><select id="waitTime"><option value="2500">2.5초</option><option value="4000" selected>4초</option><option value="6000">6초</option><option value="8000">8초</option></select></div>
+      <div><label for="search">검색</label><input id="search" placeholder="예: 계산, 화장실" oninput="applyFilter()" /></div>
+    </div>
+
+    <div class="speed-box">
+      <label for="voiceSpeed">발음 속도 조절: <span id="speedLabel">0.70배속</span></label>
+      <div class="speed-row">
+        <input type="range" id="voiceSpeed" min="0.30" max="1.50" step="0.05" value="0.70" oninput="updateSpeedLabel()" />
+        <div class="speed-value" id="speedValue">0.70x</div>
+      </div>
+      <div class="speed-presets">
+        <button class="secondary" onclick="setSpeed(0.40)">초보 0.40x</button>
+        <button class="secondary" onclick="setSpeed(0.55)">천천히 0.55x</button>
+        <button class="secondary" onclick="setSpeed(0.75)">연습 0.75x</button>
+        <button class="secondary" onclick="setSpeed(1.00)">실전 1.00x</button>
+        <button class="secondary" onclick="setSpeed(1.20)">빠르게 1.20x</button>
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button onclick="startPractice()">연습 시작</button>
+      <button class="success" onclick="autoShadowing()">듣고 따라 읽기</button>
+      <button class="success" onclick="threeStepShadowing()">3단계 자동 쉐도잉</button>
+      <button class="secondary" onclick="speakJapanese()">일본어 듣기</button>
+      <button class="danger" onclick="stopSpeaking()">정지</button>
+    </div>
+
+    <div class="buttons">
+      <button class="secondary" onclick="prevPhrase()">이전</button>
+      <button class="secondary" onclick="nextPhrase()">다음</button>
+      <button onclick="markRepeated()">따라 읽었어요</button>
+      <button class="success" onclick="autoNextShadowing()">기록 후 다음 자동</button>
+      <button class="secondary" onclick="toggleSound()">한글 발음 ON/OFF</button>
+    </div>
+
+    <div class="practice-card">
+      <div id="badge" class="badge">인사/기본</div>
+      <div id="jp" class="jp">こんにちは。</div>
+      <div id="sound" class="sound">콘니치와</div>
+      <div id="ko" class="ko">안녕하세요.</div>
+      <div id="coach" class="coach">앱이 먼저 읽으면, 이어서 따라 읽어 보세요.</div>
+      <div id="counter" class="counter">문장 1 / 100</div>
+    </div>
+
+    <div class="section">
+      <h2>퀴즈 모드</h2>
+      <p class="small">일본어만 보고 한국어 뜻이나 한글 발음을 직접 말해 보세요.</p>
+      <div class="buttons">
+        <button class="secondary" onclick="quizJapaneseOnly()">일본어만 보기</button>
+        <button class="secondary" onclick="quizKoreanOnly()">뜻만 보기</button>
+        <button class="secondary" onclick="showAll()">정답 보기</button>
+        <button class="success" onclick="randomPhrase()">새 문제</button>
+        <button class="secondary" onclick="copyCurrentPhrase()">현재 문장 복사</button>
+      </div>
+      <textarea id="quizMemo" class="quiz-answer" placeholder="내가 기억한 뜻이나 발음을 적어 보세요."></textarea>
+    </div>
+
+    <div class="section">
+      <h2>현재 상황 반복 기록</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>일본어</th><th>한글 발음</th><th>뜻</th><th>반복</th><th>상태</th></tr></thead>
+          <tbody id="progressTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>전체 일본 여행 문장표</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>상황</th><th>일본어</th><th>한글 발음</th><th>한국어 뜻</th></tr></thead>
+          <tbody id="allPhrasesTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const allPhrases = [{"category": "인사/기본", "jp": "こんにちは。", "sound": "콘니치와", "ko": "안녕하세요."}, {"category": "인사/기본", "jp": "おはようございます。", "sound": "오하요 고자이마스", "ko": "좋은 아침입니다."}, {"category": "인사/기본", "jp": "こんばんは。", "sound": "콘방와", "ko": "안녕하세요/좋은 저녁입니다."}, {"category": "인사/기본", "jp": "ありがとうございます。", "sound": "아리가토 고자이마스", "ko": "감사합니다."}, {"category": "인사/기본", "jp": "すみません。", "sound": "스미마센", "ko": "실례합니다/죄송합니다."}, {"category": "인사/기본", "jp": "ごめんなさい。", "sound": "고멘나사이", "ko": "미안합니다."}, {"category": "인사/기본", "jp": "大丈夫です。", "sound": "다이죠부 데스", "ko": "괜찮습니다."}, {"category": "인사/기본", "jp": "はい。", "sound": "하이", "ko": "네."}, {"category": "인사/기본", "jp": "いいえ。", "sound": "이이에", "ko": "아니요."}, {"category": "인사/기본", "jp": "分かりました。", "sound": "와카리마시타", "ko": "알겠습니다."}, {"category": "인사/기본", "jp": "分かりません。", "sound": "와카리마센", "ko": "모르겠습니다."}, {"category": "인사/기본", "jp": "もう一度お願いします。", "sound": "모오 이치도 오네가이시마스", "ko": "한 번 더 부탁드립니다."}, {"category": "인사/기본", "jp": "ゆっくりお願いします。", "sound": "윳쿠리 오네가이시마스", "ko": "천천히 부탁드립니다."}, {"category": "인사/기본", "jp": "日本語がよく分かりません。", "sound": "니혼고가 요쿠 와카리마센", "ko": "일본어를 잘 모릅니다."}, {"category": "인사/기본", "jp": "韓国人です。", "sound": "캉코쿠진 데스", "ko": "한국인입니다."}, {"category": "식당", "jp": "一人です。", "sound": "히토리 데스", "ko": "한 명입니다."}, {"category": "식당", "jp": "二人です。", "sound": "후타리 데스", "ko": "두 명입니다."}, {"category": "식당", "jp": "予約していません。", "sound": "요야쿠 시테이마센", "ko": "예약하지 않았습니다."}, {"category": "식당", "jp": "予約しています。", "sound": "요야쿠 시테이마스", "ko": "예약했습니다."}, {"category": "식당", "jp": "メニューをください。", "sound": "메뉴우오 쿠다사이", "ko": "메뉴를 주세요."}, {"category": "식당", "jp": "これをください。", "sound": "코레오 쿠다사이", "ko": "이것을 주세요."}, {"category": "식당", "jp": "これとこれをください。", "sound": "코레토 코레오 쿠다사이", "ko": "이것과 이것을 주세요."}, {"category": "식당", "jp": "おすすめは何ですか。", "sound": "오스스메와 난데스카", "ko": "추천은 무엇인가요?"}, {"category": "식당", "jp": "辛くないものはありますか。", "sound": "카라쿠나이 모노와 아리마스카", "ko": "맵지 않은 음식이 있나요?"}, {"category": "식당", "jp": "水をください。", "sound": "미즈오 쿠다사이", "ko": "물을 주세요."}, {"category": "식당", "jp": "ビールをください。", "sound": "비이루오 쿠다사이", "ko": "맥주를 주세요."}, {"category": "식당", "jp": "ご飯を少なめにしてください。", "sound": "고항오 스쿠나메니 시테 쿠다사이", "ko": "밥을 적게 주세요."}, {"category": "식당", "jp": "お会計お願いします。", "sound": "오카이케이 오네가이시마스", "ko": "계산 부탁드립니다."}, {"category": "식당", "jp": "カードで払えますか。", "sound": "카도데 하라에마스카", "ko": "카드로 결제할 수 있나요?"}, {"category": "식당", "jp": "とてもおいしいです。", "sound": "토테모 오이시이 데스", "ko": "정말 맛있습니다."}, {"category": "쇼핑", "jp": "これはいくらですか。", "sound": "코레와 이쿠라 데스카", "ko": "이것은 얼마인가요?"}, {"category": "쇼핑", "jp": "これを見てもいいですか。", "sound": "코레오 미테모 이이데스카", "ko": "이것을 봐도 될까요?"}, {"category": "쇼핑", "jp": "試着できますか。", "sound": "시차쿠 데키마스카", "ko": "입어볼 수 있나요?"}, {"category": "쇼핑", "jp": "別のサイズはありますか。", "sound": "베츠노 사이즈와 아리마스카", "ko": "다른 사이즈가 있나요?"}, {"category": "쇼핑", "jp": "もう少し安いものはありますか。", "sound": "모오 스코시 야스이 모노와 아리마스카", "ko": "조금 더 저렴한 것이 있나요?"}, {"category": "쇼핑", "jp": "袋をください。", "sound": "후쿠로오 쿠다사이", "ko": "봉투를 주세요."}, {"category": "쇼핑", "jp": "免税できますか。", "sound": "멘제이 데키마스카", "ko": "면세가 되나요?"}, {"category": "쇼핑", "jp": "レシートをください。", "sound": "레시이토오 쿠다사이", "ko": "영수증을 주세요."}, {"category": "쇼핑", "jp": "これにします。", "sound": "코레니 시마스", "ko": "이걸로 하겠습니다."}, {"category": "쇼핑", "jp": "見ているだけです。", "sound": "미테이루 다케 데스", "ko": "그냥 보고 있습니다."}, {"category": "쇼핑", "jp": "現金で払います。", "sound": "겐킨데 하라이마스", "ko": "현금으로 결제하겠습니다."}, {"category": "쇼핑", "jp": "クレジットカードを使えますか。", "sound": "쿠레짓토 카도오 츠카에마스카", "ko": "신용카드를 사용할 수 있나요?"}, {"category": "쇼핑", "jp": "返品できますか。", "sound": "헨핀 데키마스카", "ko": "반품할 수 있나요?"}, {"category": "쇼핑", "jp": "プレゼント用にしてください。", "sound": "프레젠토요오니 시테 쿠다사이", "ko": "선물용으로 해 주세요."}, {"category": "쇼핑", "jp": "これは日本製ですか。", "sound": "코레와 니혼세이 데스카", "ko": "이것은 일본산인가요?"}, {"category": "교통", "jp": "駅はどこですか。", "sound": "에키와 도코데스카", "ko": "역은 어디인가요?"}, {"category": "교통", "jp": "地下鉄の駅はどこですか。", "sound": "치카테츠노 에키와 도코데스카", "ko": "지하철역은 어디인가요?"}, {"category": "교통", "jp": "切符はどこで買えますか。", "sound": "킷푸와 도코데 카에마스카", "ko": "표는 어디서 살 수 있나요?"}, {"category": "교통", "jp": "大阪駅まで行きたいです。", "sound": "오오사카에키마데 이키타이 데스", "ko": "오사카역까지 가고 싶습니다."}, {"category": "교통", "jp": "これは大阪行きですか。", "sound": "코레와 오오사카유키 데스카", "ko": "이것은 오사카행인가요?"}, {"category": "교통", "jp": "何番線ですか。", "sound": "난반센 데스카", "ko": "몇 번 승강장인가요?"}, {"category": "교통", "jp": "次は何駅ですか。", "sound": "츠기와 난에키 데스카", "ko": "다음은 무슨 역인가요?"}, {"category": "교통", "jp": "ここで降りますか。", "sound": "코코데 오리마스카", "ko": "여기서 내리나요?"}, {"category": "교통", "jp": "乗り換えはどこですか。", "sound": "노리카에와 도코데스카", "ko": "환승은 어디서 하나요?"}, {"category": "교통", "jp": "タクシー乗り場はどこですか。", "sound": "타쿠시이 노리바와 도코데스카", "ko": "택시 타는 곳은 어디인가요?"}, {"category": "교통", "jp": "この住所までお願いします。", "sound": "코노 주우쇼마데 오네가이시마스", "ko": "이 주소까지 부탁드립니다."}, {"category": "교통", "jp": "どのくらいかかりますか。", "sound": "도노쿠라이 카카리마스카", "ko": "얼마나 걸리나요?"}, {"category": "교통", "jp": "空港まで行きたいです。", "sound": "쿠우코오마데 이키타이 데스", "ko": "공항까지 가고 싶습니다."}, {"category": "교통", "jp": "道に迷いました。", "sound": "미치니 마요이마시타", "ko": "길을 잃었습니다."}, {"category": "교통", "jp": "地図を見せてもいいですか。", "sound": "치즈오 미세테모 이이데스카", "ko": "지도를 보여드려도 될까요?"}, {"category": "호텔", "jp": "チェックインお願いします。", "sound": "체쿠인 오네가이시마스", "ko": "체크인 부탁드립니다."}, {"category": "호텔", "jp": "チェックアウトお願いします。", "sound": "체쿠아우토 오네가이시마스", "ko": "체크아웃 부탁드립니다."}, {"category": "호텔", "jp": "予約しています。", "sound": "요야쿠 시테이마스", "ko": "예약했습니다."}, {"category": "호텔", "jp": "名前はイ・ギナムです。", "sound": "나마에와 이 기남 데스", "ko": "이름은 이기남입니다."}, {"category": "호텔", "jp": "パスポートです。", "sound": "파스포토 데스", "ko": "여권입니다."}, {"category": "호텔", "jp": "部屋番号は何番ですか。", "sound": "헤야방고오와 난반 데스카", "ko": "방 번호는 몇 번인가요?"}, {"category": "호텔", "jp": "Wi-Fiのパスワードは何ですか。", "sound": "와이파이노 파스와도와 난데스카", "ko": "와이파이 비밀번호는 무엇인가요?"}, {"category": "호텔", "jp": "朝食は何時からですか。", "sound": "초오쇼쿠와 난지카라 데스카", "ko": "아침 식사는 몇 시부터인가요?"}, {"category": "호텔", "jp": "チェックアウトは何時ですか。", "sound": "체쿠아우토와 난지 데스카", "ko": "체크아웃은 몇 시인가요?"}, {"category": "호텔", "jp": "荷物を預けてもいいですか。", "sound": "니모츠오 아즈케테모 이이데스카", "ko": "짐을 맡겨도 될까요?"}, {"category": "호텔", "jp": "部屋を掃除してください。", "sound": "헤야오 소오지 시테 쿠다사이", "ko": "방 청소를 해 주세요."}, {"category": "호텔", "jp": "タオルをください。", "sound": "타오루오 쿠다사이", "ko": "수건을 주세요."}, {"category": "호텔", "jp": "エアコンが動きません。", "sound": "에아콘가 우고키마센", "ko": "에어컨이 작동하지 않습니다."}, {"category": "호텔", "jp": "お湯が出ません。", "sound": "오유가 데마센", "ko": "뜨거운 물이 나오지 않습니다."}, {"category": "호텔", "jp": "お世話になりました。", "sound": "오세와니 나리마시타", "ko": "신세 많이 졌습니다."}, {"category": "관광", "jp": "写真を撮ってもいいですか。", "sound": "샤신오 톳테모 이이데스카", "ko": "사진을 찍어도 될까요?"}, {"category": "관광", "jp": "写真を撮ってください。", "sound": "샤신오 톳테 쿠다사이", "ko": "사진을 찍어 주세요."}, {"category": "관광", "jp": "ここは何という場所ですか。", "sound": "코코와 난토 이우 바쇼 데스카", "ko": "여기는 무엇이라고 하는 장소인가요?"}, {"category": "관광", "jp": "入口はどこですか。", "sound": "이리구치와 도코데스카", "ko": "입구는 어디인가요?"}, {"category": "관광", "jp": "出口はどこですか。", "sound": "데구치와 도코데스카", "ko": "출구는 어디인가요?"}, {"category": "관광", "jp": "トイレはどこですか。", "sound": "토이레와 도코데스카", "ko": "화장실은 어디인가요?"}, {"category": "관광", "jp": "チケットは必要ですか。", "sound": "치켓토와 히츠요오 데스카", "ko": "티켓이 필요한가요?"}, {"category": "관광", "jp": "何時まで開いていますか。", "sound": "난지마데 아이테이마스카", "ko": "몇 시까지 열려 있나요?"}, {"category": "관광", "jp": "ここから近いですか。", "sound": "코코카라 치카이 데스카", "ko": "여기서 가까운가요?"}, {"category": "관광", "jp": "歩いて行けますか。", "sound": "아루이테 이케마스카", "ko": "걸어서 갈 수 있나요?"}, {"category": "긴급/도움", "jp": "助けてください。", "sound": "타스케테 쿠다사이", "ko": "도와주세요."}, {"category": "긴급/도움", "jp": "具合が悪いです。", "sound": "구아이가 와루이 데스", "ko": "몸 상태가 안 좋습니다."}, {"category": "긴급/도움", "jp": "病院はどこですか。", "sound": "뵤오인와 도코데스카", "ko": "병원은 어디인가요?"}, {"category": "긴급/도움", "jp": "薬局はどこですか。", "sound": "야쿄쿠와 도코데스카", "ko": "약국은 어디인가요?"}, {"category": "긴급/도움", "jp": "警察を呼んでください。", "sound": "케이사츠오 욘데 쿠다사이", "ko": "경찰을 불러 주세요."}, {"category": "긴급/도움", "jp": "救急車を呼んでください。", "sound": "큐우큐우샤오 욘데 쿠다사이", "ko": "구급차를 불러 주세요."}, {"category": "긴급/도움", "jp": "財布をなくしました。", "sound": "사이후오 나쿠시마시타", "ko": "지갑을 잃어버렸습니다."}, {"category": "긴급/도움", "jp": "携帯をなくしました。", "sound": "케이타이오 나쿠시마시타", "ko": "휴대폰을 잃어버렸습니다."}, {"category": "긴급/도움", "jp": "道に迷いました。", "sound": "미치니 마요이마시타", "ko": "길을 잃었습니다."}, {"category": "긴급/도움", "jp": "韓国語を話せる人はいますか。", "sound": "캉코쿠고오 하나세루 히토와 이마스카", "ko": "한국어를 할 수 있는 사람이 있나요?"}, {"category": "카페/편의점", "jp": "アイスコーヒーをください。", "sound": "아이스 코오히이오 쿠다사이", "ko": "아이스커피를 주세요."}, {"category": "카페/편의점", "jp": "ホットコーヒーをください。", "sound": "홋토 코오히이오 쿠다사이", "ko": "뜨거운 커피를 주세요."}, {"category": "카페/편의점", "jp": "砂糖はいりません。", "sound": "사토오와 이리마센", "ko": "설탕은 필요 없습니다."}, {"category": "카페/편의점", "jp": "ミルクをください。", "sound": "미루쿠오 쿠다사이", "ko": "우유/밀크를 주세요."}, {"category": "카페/편의점", "jp": "持ち帰りでお願いします。", "sound": "모치카에리데 오네가이시마스", "ko": "포장으로 부탁드립니다."}, {"category": "카페/편의점", "jp": "店内で食べます。", "sound": "텐나이데 타베마스", "ko": "매장에서 먹겠습니다."}, {"category": "카페/편의점", "jp": "温めてください。", "sound": "아타타메테 쿠다사이", "ko": "데워 주세요."}, {"category": "카페/편의점", "jp": "箸をください。", "sound": "하시오 쿠다사이", "ko": "젓가락을 주세요."}, {"category": "카페/편의점", "jp": "スプーンをください。", "sound": "스푸운오 쿠다사이", "ko": "숟가락을 주세요."}, {"category": "카페/편의점", "jp": "レジはどこですか。", "sound": "레지와 도코데스카", "ko": "계산대는 어디인가요?"}, {"category": "감정/의견", "jp": "楽しいです。", "sound": "타노시이 데스", "ko": "즐겁습니다."}, {"category": "감정/의견", "jp": "疲れました。", "sound": "츠카레마시타", "ko": "피곤합니다."}, {"category": "감정/의견", "jp": "暑いです。", "sound": "아츠이 데스", "ko": "덥습니다."}, {"category": "감정/의견", "jp": "寒いです。", "sound": "사무이 데스", "ko": "춥습니다."}, {"category": "감정/의견", "jp": "きれいですね。", "sound": "키레이 데스네", "ko": "아름답네요."}, {"category": "감정/의견", "jp": "すごいですね。", "sound": "스고이 데스네", "ko": "대단하네요."}, {"category": "감정/의견", "jp": "いいですね。", "sound": "이이 데스네", "ko": "좋네요."}, {"category": "감정/의견", "jp": "少し高いです。", "sound": "스코시 타카이 데스", "ko": "조금 비쌉니다."}, {"category": "감정/의견", "jp": "ちょうどいいです。", "sound": "초오도 이이 데스", "ko": "딱 좋습니다."}, {"category": "감정/의견", "jp": "また来たいです。", "sound": "마타 키타이 데스", "ko": "또 오고 싶습니다."}];
+    let filtered = [...allPhrases];
+    let currentIndex = 0;
+    let progress = JSON.parse(localStorage.getItem("jp_travel_speed_progress")) || {};
+    let timers = [];
+    let soundVisible = true;
+
+    function uniqueCategories() { return [...new Set(allPhrases.map(p => p.category))]; }
+    function phraseKey(p) { return p.category + "|" + p.jp; }
+
+    function initCategories() {
+      const select = document.getElementById("category");
+      select.innerHTML = '<option value="전체">전체</option>';
+      uniqueCategories().forEach(cat => select.innerHTML += `<option value="${cat}">${cat}</option>`);
+      select.onchange = applyFilter;
+    }
+
+    function updateSpeedLabel() {
+      const speed = Number(document.getElementById("voiceSpeed").value).toFixed(2);
+      document.getElementById("speedLabel").textContent = speed + "배속";
+      document.getElementById("speedValue").textContent = speed + "x";
+    }
+
+    function setSpeed(value) {
+      document.getElementById("voiceSpeed").value = value.toFixed(2);
+      updateSpeedLabel();
+    }
+
+    function currentSpeed() { return Number(document.getElementById("voiceSpeed").value); }
+
+    function applyFilter() {
+      const cat = document.getElementById("category").value;
+      const q = document.getElementById("search").value.trim();
+      filtered = allPhrases.filter(p => {
+        const matchCat = cat === "전체" || p.category === cat;
+        const matchQ = !q || p.jp.includes(q) || p.sound.includes(q) || p.ko.includes(q) || p.category.includes(q);
+        return matchCat && matchQ;
+      });
+      if (filtered.length === 0) filtered = [...allPhrases];
+      currentIndex = 0;
+      renderCurrent();
+      renderProgress();
+      renderAllTable();
+    }
+
+    function startPractice() { applyFilter(); currentIndex = 0; renderCurrent(); }
+
+    function renderCurrent() {
+      const p = filtered[currentIndex];
+      document.getElementById("badge").textContent = p.category;
+      document.getElementById("jp").textContent = p.jp;
+      document.getElementById("sound").textContent = p.sound;
+      document.getElementById("ko").textContent = p.ko;
+      document.getElementById("coach").textContent = "앱이 먼저 읽으면, 이어서 따라 읽어 보세요.";
+      document.getElementById("counter").textContent = `문장 ${currentIndex + 1} / ${filtered.length}`;
+      showAll();
+      if (!soundVisible) document.getElementById("sound").classList.add("hidden");
+    }
+
+    function speak(text, rate, onEnd) {
+      if (!("speechSynthesis" in window)) { alert("이 브라우저는 음성 읽기를 지원하지 않습니다."); return; }
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "ja-JP";
+      u.rate = rate;
+      u.onend = onEnd || null;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    }
+
+    function speakJapanese() {
+      const p = filtered[currentIndex];
+      document.getElementById("coach").textContent = `현재 속도 ${currentSpeed().toFixed(2)}배속으로 읽습니다.`;
+      speak(p.jp, currentSpeed());
+    }
+
+    function clearTimers() {
+      timers.forEach(t => clearTimeout(t));
+      timers = [];
+    }
+
+    function autoShadowing() {
+      const p = filtered[currentIndex];
+      const waitTime = Number(document.getElementById("waitTime").value);
+      clearTimers();
+      document.getElementById("coach").textContent = "1단계: 앱이 먼저 일본어를 읽습니다.";
+      speak(p.jp, currentSpeed(), function() {
+        document.getElementById("coach").textContent = "2단계: 지금 한글 발음을 보며 따라 읽어 보세요!";
+        timers.push(setTimeout(() => {
+          document.getElementById("coach").textContent = "따라 읽었다면 '따라 읽었어요'를 누르세요.";
+        }, waitTime));
+      });
+    }
+
+    function threeStepShadowing() {
+      const p = filtered[currentIndex];
+      const waitTime = Number(document.getElementById("waitTime").value);
+      clearTimers();
+      window.speechSynthesis.cancel();
+
+      document.getElementById("coach").textContent = "1단계: 아주 천천히 듣기 0.45배속";
+      speak(p.jp, 0.45, function() {
+        timers.push(setTimeout(() => {
+          document.getElementById("coach").textContent = "2단계: 연습 속도로 다시 듣기 0.75배속";
+          speak(p.jp, 0.75, function() {
+            timers.push(setTimeout(() => {
+              document.getElementById("coach").textContent = "3단계: 지금 따라 읽어 보세요!";
+              timers.push(setTimeout(() => {
+                document.getElementById("coach").textContent = "마지막 확인: 자연 속도 1.00배속으로 다시 듣습니다.";
+                speak(p.jp, 1.0, function() {
+                  document.getElementById("coach").textContent = "완료! 따라 읽었다면 기록 버튼을 누르세요.";
+                });
+              }, waitTime));
+            }, 700));
+          });
+        }, 700));
+      });
+    }
+
+    function stopSpeaking() {
+      clearTimers();
+      window.speechSynthesis.cancel();
+      document.getElementById("coach").textContent = "연습을 정지했습니다.";
+    }
+
+    function nextPhrase() { currentIndex = (currentIndex + 1) % filtered.length; renderCurrent(); }
+    function prevPhrase() { currentIndex = (currentIndex - 1 + filtered.length) % filtered.length; renderCurrent(); }
+    function randomPhrase() { currentIndex = Math.floor(Math.random() * filtered.length); renderCurrent(); }
+
+    function markRepeated(showAlert = true) {
+      const p = filtered[currentIndex];
+      const key = phraseKey(p);
+      progress[key] = (progress[key] || 0) + 1;
+      localStorage.setItem("jp_travel_speed_progress", JSON.stringify(progress));
+      renderProgress();
+      const goal = Number(document.getElementById("repeatGoal").value);
+      if (showAlert && progress[key] >= goal) alert("목표 반복 횟수를 달성했습니다!");
+    }
+
+    function autoNextShadowing() {
+      markRepeated(false);
+      nextPhrase();
+      setTimeout(autoShadowing, 500);
+    }
+
+    function showAll() {
+      document.getElementById("jp").classList.remove("hidden");
+      if (soundVisible) document.getElementById("sound").classList.remove("hidden");
+      document.getElementById("ko").classList.remove("hidden");
+    }
+
+    function quizJapaneseOnly() {
+      document.getElementById("jp").classList.remove("hidden");
+      document.getElementById("sound").classList.add("hidden");
+      document.getElementById("ko").classList.add("hidden");
+      document.getElementById("coach").textContent = "일본어만 보고 뜻과 한글 발음을 떠올려 보세요.";
+    }
+
+    function quizKoreanOnly() {
+      document.getElementById("jp").classList.add("hidden");
+      document.getElementById("sound").classList.add("hidden");
+      document.getElementById("ko").classList.remove("hidden");
+      document.getElementById("coach").textContent = "한국어 뜻만 보고 일본어 문장을 떠올려 보세요.";
+    }
+
+    function toggleSound() {
+      soundVisible = !soundVisible;
+      const el = document.getElementById("sound");
+      if (soundVisible) el.classList.remove("hidden");
+      else el.classList.add("hidden");
+    }
+
+    function renderProgress() {
+      const tbody = document.getElementById("progressTable");
+      const goal = Number(document.getElementById("repeatGoal").value);
+      tbody.innerHTML = "";
+      filtered.forEach(p => {
+        const count = progress[phraseKey(p)] || 0;
+        tbody.innerHTML += `<tr><td>${p.jp}</td><td><b>${p.sound}</b></td><td>${p.ko}</td><td>${count}회</td><td>${count >= goal ? "달성" : "연습중"}</td></tr>`;
+      });
+    }
+
+    function renderAllTable() {
+      const tbody = document.getElementById("allPhrasesTable");
+      tbody.innerHTML = "";
+      filtered.forEach(p => {
+        tbody.innerHTML += `<tr><td>${p.category}</td><td>${p.jp}</td><td><b>${p.sound}</b></td><td>${p.ko}</td></tr>`;
+      });
+    }
+
+    function copyCurrentPhrase() {
+      const p = filtered[currentIndex];
+      navigator.clipboard.writeText(`${p.jp}\n${p.sound}\n${p.ko}`).then(() => alert("현재 문장이 복사되었습니다."));
+    }
+
+    initCategories();
+    updateSpeedLabel();
+    applyFilter();
+  </script>
+</body>
+</html>
